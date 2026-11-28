@@ -309,6 +309,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Checksums as `SHA256SUMS.txt`:** a release carries the checksums of its files as
   `SHA256SUMS.txt` too, the name launchers of other projects ask for; `SHA256SUMS`
   stays ([releasing](docs/releasing.md)).
+- **The generic analog points are analog:** a point drawn with the built-in *PLC analog
+  input* or *PLC analog output* symbol is listed as AI or AO with the data type `INT` in
+  the PLC assignment, the PLC table and `get_plc_points`, instead of as a digital point
+  of type Bool, and no longer takes a bit address of the card's digital inputs or
+  outputs.
 
 ## [0.1.3] - 2026-11-23
 

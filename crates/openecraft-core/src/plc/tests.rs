@@ -184,3 +184,15 @@ fn readdressing_keeps_the_addresses_of_analog_points() {
     let labels: Vec<&str> = prj.pages[0].symbols.iter().map(|s| s.label.as_str()).collect();
     assert_eq!(labels, ["I0.0", "IW64", "Q0.0", "QW80", "Q0.1"]);
 }
+
+#[test]
+fn the_generic_analog_points_are_analog() {
+    let mut prj = Project::default();
+    for (i, (sym, label)) in [("plc_ai", "IW64"), ("plc_ao", "QW80")].into_iter().enumerate() {
+        let id = prj.new_id();
+        prj.pages[0].symbols.push(SymbolInst { id, sym: sym.into(), tag: "-A1".into(), label: label.into(), pos: crate::geom::p(40.0 + 40.0 * i as f32, 100.0), ..Default::default() });
+    }
+    let pts = points(&prj, &nl(&prj));
+    let kinds: Vec<(&str, &str, Option<&str>)> = pts.iter().map(|p| (p.io_kind(), p.data_type.as_str(), p.analog_type.as_deref())).collect();
+    assert_eq!(kinds, [("AI", "INT", Some("INT")), ("AO", "INT", Some("INT"))]);
+}

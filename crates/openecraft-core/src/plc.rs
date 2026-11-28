@@ -106,7 +106,7 @@ pub fn representations(prj: &Project, nl: &Netlist) -> Vec<Point> {
                 continue;
             }
             let channel = def.plc_channel.as_ref();
-            let analog = channel.and_then(|c| c.analog.as_ref());
+            let analog = def.analog_type();
             let signal_pin = channel.and_then(|c| c.signal_terminal()).and_then(|pin| def.pins.iter().position(|p| p.label == pin)).unwrap_or(0);
             let connected = nl
                 .pin_net
@@ -145,8 +145,8 @@ pub fn representations(prj: &Project, nl: &Netlist) -> Vec<Point> {
                 card: s.tag.clone(),
                 address: s.label.clone(),
                 input: channel.map(|c| c.input).or_else(|| def.digital_input()).unwrap_or(s.sym == "plc_ai"),
-                analog_type: analog.map(|a| a.data_type.clone()),
-                data_type: analog.map(|a|a.data_type.clone()).unwrap_or_else(||"Bool".into()),
+                data_type: analog.clone().unwrap_or_else(||"Bool".into()),
+                analog_type: analog,
                 channel: def.plc_channel.as_ref().map(|c| c.designation.clone()).unwrap_or_default(),
                 terminal: s.pins.get(signal_pin).cloned().unwrap_or_default(),
                 function_text: crate::text::function_text(prj, pi, s).replace('\n', " "),

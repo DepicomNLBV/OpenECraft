@@ -442,6 +442,17 @@ impl SymbolDef {
         })
     }
 
+    /// Data type of an analog point: that of its channel, and `INT` for the generic
+    /// analog input and output (`plc_ai`, `plc_ao`), which have no channel; `None` for a
+    /// digital point.
+    pub fn analog_type(&self) -> Option<String> {
+        match (&self.plc_channel, self.key) {
+            (Some(c), _) => c.analog.as_ref().map(|a| a.data_type.clone()),
+            (None, "plc_ai" | "plc_ao") => Some("INT".into()),
+            _ => None,
+        }
+    }
+
     pub fn digital_input(&self) -> Option<bool> {
         match self.key {
             "plc_in" => Some(true),
