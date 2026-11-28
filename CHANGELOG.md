@@ -306,6 +306,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   drawn in line with another, continuing it, joins it the same way (wire tool,
   `add_wire`, `connect`, `route`). Pieces in a line the edit did not change stay
   apart; *Join collinear wires* joins those.
+- **Checksums as `SHA256SUMS.txt`:** a release carries the checksums of its files as
+  `SHA256SUMS.txt` too, the name launchers of other projects ask for; `SHA256SUMS`
+  stays ([releasing](docs/releasing.md)).
 
 ## [0.1.3] - 2026-11-23
 
