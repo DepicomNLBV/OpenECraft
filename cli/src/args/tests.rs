@@ -42,3 +42,29 @@ fn version_and_short_options() {
     assert!(parse(&argv("-V")).unwrap().options.version);
     assert_eq!(parse(&argv("check -p")).unwrap_err(), "Missing value for --project");
 }
+
+#[test]
+fn a_parameter_of_the_command_wins_over_an_option_of_the_same_name() {
+    let inv = parse_for(&argv("--token server-token parts_connect --kind Eplan --token portal-token"), &["kind", "url", "token"]).unwrap();
+    assert_eq!(inv.options.token.as_deref(), Some("server-token"));
+    assert_eq!(inv.params, vec![("kind".into(), Some("Eplan".into())), ("token".into(), Some("portal-token".into()))]);
+    let inv = parse_for(&argv("parts_connect --token=portal-token"), &["kind", "url", "token"]).unwrap();
+    assert_eq!(inv.options.token, None);
+    assert_eq!(inv.params, vec![("token".into(), Some("portal-token".into()))]);
+}
+
+#[test]
+fn a_flag_option_that_is_a_parameter_takes_its_value() {
+    let inv = parse_for(&argv("-p a.oec vault_download --version 7 --path out.oec"), &["version", "path"]).unwrap();
+    assert!(!inv.options.version);
+    assert_eq!(inv.params, vec![("version".into(), Some("7".into())), ("path".into(), Some("out.oec".into()))]);
+    assert!(parse_for(&argv("--version vault_download"), &["version", "path"]).unwrap().options.version);
+}
+
+#[test]
+fn options_after_the_command_stay_options_when_it_has_no_such_parameter() {
+    let inv = parse_for(&argv("parts_search --query PT --token t --server http://x"), &["query"]).unwrap();
+    assert_eq!(inv.options.token.as_deref(), Some("t"));
+    assert_eq!(inv.options.server.as_deref(), Some("http://x"));
+    assert_eq!(inv.params, vec![("query".into(), Some("PT".into()))]);
+}

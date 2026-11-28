@@ -423,6 +423,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Checksums as `SHA256SUMS.txt`:** a release carries the checksums of its files as
   `SHA256SUMS.txt` too, the name launchers of other projects ask for; `SHA256SUMS`
   stays ([releasing](docs/releasing.md)).
+- **Command parameters named like an option:** on the command line, a parameter of the
+  command after its name is no longer taken as the option of the same name:
+  `parts_connect --kind Eplan --token <token>` connects with that token instead of
+  answering "access denied", and `vault_download --version <id>` passes the version
+  instead of showing the program's version. Before the command, `--token` and
+  `--version` stay the options they were.
 
 ## [0.1.3] - 2026-11-23
 

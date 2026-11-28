@@ -50,6 +50,11 @@ pub fn run(argv: &[String]) -> Result<String, String> {
         "version" => Ok(version()),
         name => {
             let tool = tools::lookup(&session, name).ok_or_else(|| unknown(name))?;
+            // Read the words again knowing the command's parameters: one named like an
+            // option (`parts_connect --token`) belongs to the command after its name.
+            let names: Vec<String> = tool.params().iter().map(|p| p.name.to_string()).collect();
+            let inv = args::parse_for(argv, &names.iter().map(String::as_str).collect::<Vec<_>>())?;
+            session.server = parts_server::Server::from_options(&inv.options);
             if let Some(word) = inv.words.first() {
                 return Err(tr_fmt!("Unexpected argument: {}", word));
             }
