@@ -5,6 +5,16 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.4] - unreleased
 
+- **Part models from EDZ, STEP and SVG files:** an EDZ file whose 3D macro was written
+  by EPLAN 2.7 or 2.8 gave its part no 3D model; its mesh is read now. Where a part has
+  no 2D front view of its own, the *Graphics* tab, the connection points and the data
+  portal show the one of its EPLAN macro, as the panel layout draws it. STEP assemblies
+  written by SolidWorks place their parts where they belong (they were placed the
+  other way round and came out scattered). An SVG file imported as 2D front view is
+  read with the transforms of its elements and groups and with its Bézier curves, and
+  the view is the drawing instead of the page it lies on, so that a view exported from
+  FreeCAD's TechDraw fits the part
+  ([#280](https://github.com/nilres/OpenECraft/issues/280)).
 - **Cross-select between the schematic and the panel layout:** *View › Cross-select
   mode* (`Ctrl+Shift+X`) keeps the selections of the page, the panel layout and its 3D
   view in step, both ways and across the windows of panes, for devices, terminals,
