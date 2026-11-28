@@ -235,3 +235,20 @@ fn inspection_data_is_entered_in_the_table() {
     assert_eq!(apply_csv(&mut prj, &nl, &open, TableKind::InspectionData, &csv).unwrap(), (1, vec![]));
     assert_eq!(prj.inspection.header.client, "ACME Ltd");
 }
+
+#[test]
+fn the_rating_of_a_part_is_changed_in_the_table() {
+    // A part from a portal without technical data (the EPLAN Data Portal) gets its rated
+    // voltage and current here, as the sizing reads them.
+    let mut prj = demo_project();
+    prj.parts.push(crate::parts::Part { number: "PORTAL.MCB".into(), ..Default::default() });
+    let (_, open) = nets(&prj);
+    assert!(set_cell(&mut prj, &open, TableKind::Parts, "PORTAL.MCB", 6, "400 V AC").unwrap());
+    assert!(set_cell(&mut prj, &open, TableKind::Parts, "PORTAL.MCB", 7, "16 A").unwrap());
+    assert!(!set_cell(&mut prj, &open, TableKind::Parts, "PORTAL.MCB", 7, "16 A").unwrap(), "unchanged");
+    let part = prj.parts.iter().find(|p| p.number == "PORTAL.MCB").unwrap();
+    assert_eq!((part.voltage.as_str(), part.current.as_str()), ("400 V AC", "16 A"));
+    let row = table(&prj, TableKind::Parts).into_iter().find(|r| r.key == "PORTAL.MCB").unwrap();
+    assert_eq!((row.cells[6].as_str(), row.cells[7].as_str()), ("400 V AC", "16 A"));
+    assert!(!TableKind::Parts.columns()[8].editable, "the device count is read only");
+}

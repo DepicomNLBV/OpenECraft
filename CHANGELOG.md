@@ -107,6 +107,10 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   drawn with, if it has no function templates at all; accessories and a part whose
   templates name other functions do not protect, and a fuse base without templates is
   left to its links.
+- **Rated voltage and current in the parts table:** the parts table of a project has
+  the columns *Voltage* and *Current*, editable there and with `table_import`. A part
+  from a portal without technical data, such as the EPLAN Data Portal, gets the rating
+  the sizing of wires and the protection read from it (`16 A`, `400 V AC`).
 - **PLC overview:** every input and output has a row of its own again (the rows of
   several points ended up side by side in one row), an address used more than once is
   shown in red with the cause, and a new start byte or slot of a card readdresses it at
