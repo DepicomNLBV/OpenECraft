@@ -92,6 +92,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   schools with questions, answers and solutions. Every symbol of the library can be
   downloaded for KiCad, the whole library as one KiCad symbol library, and releases
   pack it for KiCad's Plugin and Content Manager ([releasing](docs/releasing.md#kicad-packages)).
+- **Parts without function templates protect:** a part from the EPLAN Data Portal
+  comes without function templates, so a circuit breaker or motor protection switch with
+  such a part had no rated current for the sizing of its wires, the protection and the
+  check. A part without any function templates now takes the protective function of the
+  symbol its device is drawn with; a part whose templates name other functions still
+  does not protect.
 - **PLC overview:** every input and output has a row of its own again (the rows of
   several points ended up side by side in one row), an address used more than once is
   shown in red with the cause, and a new start byte or slot of a card readdresses it at

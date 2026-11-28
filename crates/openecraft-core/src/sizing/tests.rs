@@ -187,3 +187,18 @@ fn a_fuse_switch_with_solid_links_only_isolates() {
     let o = overloads(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false));
     assert!(o.is_empty(), "nothing is protected by solid links: {o:?}");
 }
+
+#[test]
+fn a_part_without_function_templates_protects_by_the_symbol_of_its_device() {
+    // Parts of the EPLAN Data Portal come without function templates: the breaker's part
+    // still states the rated current, and the device is drawn with a breaker symbol.
+    let (mut prj, feed, _) = circuit("1.5 mm²", "1.5 mm²", "16 A");
+    prj.parts[0].functions.clear();
+    assert_eq!(protective_current(&prj, "-F1"), Some(16.0));
+    assert_eq!(crate::protection::of_device(&prj, "-F1").map(|p| p.rated), Some(16.0));
+    assert_eq!(size_wires(&mut prj), 2);
+    assert_eq!(prj.pages[0].wires.iter().find(|w| w.id == feed).unwrap().cross_section, "2.5 mm²");
+    // A part whose templates name another function does not protect.
+    prj.parts[0].functions = vec![FunctionTemplate::new(FnKind::No, "13 14")];
+    assert_eq!(protective_current(&prj, "-F1"), None);
+}

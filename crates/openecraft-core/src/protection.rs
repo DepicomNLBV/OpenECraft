@@ -191,10 +191,10 @@ fn stated(part: &Part, kind: FnKind, electronic: bool) -> Option<Characteristic>
 /// the calculations assume C ([`of_device`]).
 pub fn stated_characteristic(prj: &Project, tag: &str) -> Option<Characteristic> {
     crate::sizing::device_parts(prj, tag).into_iter().find_map(|p| {
-        let f = p.functions.iter().find(|f| crate::sizing::PROTECTIVE.contains(&f.kind))?;
+        let kind = crate::sizing::protective_kind(prj, tag, p)?;
         let part = crate::sizing::fuse_link(prj, tag).unwrap_or(p);
         crate::sizing::parse_current(&part.current)?;
-        stated(part, f.kind, part.tech_value("Short-time pickup").and_then(first_number).is_some())
+        stated(part, kind, part.tech_value("Short-time pickup").and_then(first_number).is_some())
     })
 }
 
@@ -326,10 +326,10 @@ pub fn of_device(prj: &Project, tag: &str) -> Option<Protection> {
         return None;
     }
     crate::sizing::device_parts(prj, tag).into_iter().find_map(|p| {
-        let f = p.functions.iter().find(|f| crate::sizing::PROTECTIVE.contains(&f.kind))?;
+        let kind = crate::sizing::protective_kind(prj, tag, p)?;
         // A fuse base or fuse switch disconnector protects with its fuse links.
         let link = crate::sizing::fuse_link(prj, tag);
-        Protection::of_part(link.unwrap_or(p), f.kind)
+        Protection::of_part(link.unwrap_or(p), kind)
     })
 }
 

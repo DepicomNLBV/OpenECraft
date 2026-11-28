@@ -152,9 +152,23 @@ pub fn protective_current(prj: &Project, tag: &str) -> Option<f32> {
     }
     device_parts(prj, tag)
         .into_iter()
-        .filter(|p| p.functions.iter().any(|f| PROTECTIVE.contains(&f.kind)))
+        .filter(|p| protective_kind(prj, tag, p).is_some())
         .filter_map(|p| parse_current(&p.current))
         .reduce(f32::max)
+}
+
+/// Protective function of the part `p` of the device `tag`: the one its function
+/// templates name, or, for a part without any function templates (parts of the EPLAN
+/// Data Portal come without them), the one of the protective symbol the device is drawn
+/// with. A part whose templates name only other functions has none.
+pub(crate) fn protective_kind(prj: &Project, tag: &str, p: &Part) -> Option<FnKind> {
+    if let Some(f) = p.functions.iter().find(|f| PROTECTIVE.contains(&f.kind)) {
+        return Some(f.kind);
+    }
+    if !p.functions.is_empty() || tag.is_empty() {
+        return None;
+    }
+    prj.pages.iter().flat_map(|pg| &pg.symbols).filter(|s| s.tag == tag).find_map(|s| kind_of_symbol(&s.sym).filter(|k| PROTECTIVE.contains(k)))
 }
 
 /// Smallest cross-section of the table that carries `current` under the installation
