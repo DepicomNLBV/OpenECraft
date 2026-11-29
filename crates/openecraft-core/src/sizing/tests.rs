@@ -202,3 +202,62 @@ fn a_part_without_function_templates_protects_by_the_symbol_of_its_device() {
     prj.parts[0].functions = vec![FunctionTemplate::new(FnKind::No, "13 14")];
     assert_eq!(protective_current(&prj, "-F1"), None);
 }
+
+/// A device `tag` drawn with `symbol`, with `parts` as (number, current, template,
+/// accessory) in this order.
+fn device(symbol: &str, tag: &str, parts: &[(&str, &str, Option<FnKind>, bool)]) -> Project {
+    let mut prj = Project::default();
+    sym(&mut prj, symbol, 100.0, 100.0, tag, "");
+    for (number, current, kind, accessory) in parts {
+        let functions = kind.map(|k| vec![FunctionTemplate::new(k, "1 2")]).unwrap_or_default();
+        prj.parts.push(Part { number: (*number).into(), current: (*current).into(), functions, accessory: *accessory, ..Default::default() });
+        prj.devices.entry(tag.into()).or_default().parts.push(PartRef { number: (*number).into(), count: 1, total: false });
+    }
+    prj
+}
+
+#[test]
+fn an_auxiliary_switch_without_templates_does_not_protect() {
+    // A motor protection switch of the Data Portal with its auxiliary switch, neither
+    // with function templates: the main part protects, at its setting range.
+    let prj = device("mps3", "-Q1", &[("PORTAL.MPS", "1.6 - 2.5 A", None, false), ("PORTAL.AUX", "6 A", None, false)]);
+    assert_eq!(protective_current(&prj, "-Q1"), Some(2.5));
+    let p = crate::protection::of_device(&prj, "-Q1").unwrap();
+    assert_eq!((p.part.as_str(), p.rated), ("PORTAL.MPS", 2.5));
+    // An accessory listed first is passed over.
+    let prj = device("mps3", "-Q1", &[("PORTAL.AUX", "6 A", None, true), ("PORTAL.MPS", "1.6 - 2.5 A", None, false)]);
+    assert_eq!(protective_current(&prj, "-Q1"), Some(2.5));
+    assert_eq!(crate::protection::of_device(&prj, "-Q1").unwrap().part, "PORTAL.MPS");
+}
+
+#[test]
+fn a_part_with_a_protective_template_wins_over_parts_without_templates() {
+    // A circuit breaker with its template and a busbar accessory of the Data Portal
+    // without one, listed first: 16 A as before, not the 63 A of the accessory.
+    let prj = device("cb1", "-F1", &[("PORTAL.BUSBAR", "63 A", None, false), ("ACME.MCB", "16 A", Some(FnKind::Breaker1), false)]);
+    assert_eq!(protective_current(&prj, "-F1"), Some(16.0));
+    let p = crate::protection::of_device(&prj, "-F1").unwrap();
+    assert_eq!((p.part.as_str(), p.rated), ("ACME.MCB", 16.0));
+}
+
+#[test]
+fn a_fuse_base_without_templates_is_left_to_its_links() {
+    // An NH fuse base of the Data Portal with its gG links, none with templates nor with
+    // the subgroups of the catalog: the links cannot be told from the base, so the device
+    // gives no rating rather than the 400 A of the base; with solid links it is no
+    // 630 A protective device either.
+    for link in ["250 A", "630 A"] {
+        let prj = device("fuse3", "-F1", &[("PORTAL.NH-BASE", "400 A", None, false), ("PORTAL.NH-LINK", link, None, false)]);
+        assert_eq!(protective_current(&prj, "-F1"), None, "{link}");
+        assert!(crate::protection::of_device(&prj, "-F1").is_none(), "{link}");
+    }
+}
+
+#[test]
+fn the_characteristic_of_a_part_without_templates_is_read() {
+    let mut prj = device("cb1", "-F1", &[("PORTAL.MCB", "10 A", None, false), ("PORTAL.AUX", "6 A", None, false)]);
+    prj.parts[0].tech_data = "Characteristic: B".into();
+    prj.parts[1].tech_data = "Characteristic: D".into();
+    assert_eq!(crate::protection::stated_characteristic(&prj, "-F1"), Some(crate::protection::Characteristic::B));
+    assert_eq!(crate::protection::of_device(&prj, "-F1").map(|p| p.characteristic), Some(crate::protection::Characteristic::B));
+}

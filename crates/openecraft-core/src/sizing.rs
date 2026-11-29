@@ -142,33 +142,43 @@ pub fn fuse_link<'a>(prj: &'a Project, tag: &str) -> Option<&'a Part> {
 }
 
 /// Rated current of a protective device: that of its fuse links, otherwise the largest
-/// rated current of its parts that have a protective function.
+/// rated current of its protective parts ([`protective_parts`]).
 pub fn protective_current(prj: &Project, tag: &str) -> Option<f32> {
+    rated_current(prj, tag, None)
+}
+
+/// [`protective_current`] for a caller that holds the symbol of the device already.
+fn rated_current(prj: &Project, tag: &str, symbol: Option<&str>) -> Option<f32> {
     if isolates_only(prj, tag) {
         return None;
     }
     if let Some(link) = fuse_link(prj, tag) {
         return parse_current(&link.current);
     }
-    device_parts(prj, tag)
-        .into_iter()
-        .filter(|p| protective_kind(prj, tag, p).is_some())
-        .filter_map(|p| parse_current(&p.current))
-        .reduce(f32::max)
+    protective_parts(prj, tag, symbol).into_iter().filter_map(|(p, _)| parse_current(&p.current)).reduce(f32::max)
 }
 
-/// Protective function of the part `p` of the device `tag`: the one its function
-/// templates name, or, for a part without any function templates (parts of the EPLAN
-/// Data Portal come without them), the one of the protective symbol the device is drawn
-/// with. A part whose templates name only other functions has none.
-pub(crate) fn protective_kind(prj: &Project, tag: &str, p: &Part) -> Option<FnKind> {
-    if let Some(f) = p.functions.iter().find(|f| PROTECTIVE.contains(&f.kind)) {
-        return Some(f.kind);
+/// The parts of the device `tag` that protect, with their protective function, chosen
+/// for the device as a whole: the parts whose function templates name a protective
+/// function. Only when none does, the main part of the device (its first part that is
+/// not an accessory) if it has no function templates at all, as parts of the EPLAN Data
+/// Portal come, with the function of the protective symbol the device is drawn with
+/// (`symbol`, else looked up by the tag). Accessories never protect this way, and fuse
+/// bases are left out of it: without templates their links cannot be told from the base.
+pub(crate) fn protective_parts<'a>(prj: &'a Project, tag: &str, symbol: Option<&str>) -> Vec<(&'a Part, FnKind)> {
+    let parts = device_parts(prj, tag);
+    let templated: Vec<(&Part, FnKind)> =
+        parts.iter().filter_map(|p| p.functions.iter().find(|f| PROTECTIVE.contains(&f.kind)).map(|f| (*p, f.kind))).collect();
+    if !templated.is_empty() || tag.is_empty() {
+        return templated;
     }
-    if !p.functions.is_empty() || tag.is_empty() {
-        return None;
-    }
-    prj.pages.iter().flat_map(|pg| &pg.symbols).filter(|s| s.tag == tag).find_map(|s| kind_of_symbol(&s.sym).filter(|k| PROTECTIVE.contains(k)))
+    let Some(main) = parts.into_iter().find(|p| !p.accessory).filter(|p| p.functions.is_empty()) else { return Vec::new() };
+    let protective = |key: &str| kind_of_symbol(key).filter(|k| PROTECTIVE.contains(k) && !matches!(k, FnKind::Fuse | FnKind::Fuse3));
+    let kind = match symbol {
+        Some(key) => protective(key),
+        None => prj.pages.iter().flat_map(|pg| &pg.symbols).filter(|s| s.tag == tag).find_map(|s| protective(&s.sym)),
+    };
+    kind.map(|k| vec![(main, k)]).unwrap_or_default()
 }
 
 /// Smallest cross-section of the table that carries `current` under the installation
@@ -264,7 +274,7 @@ pub fn overloads(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Overload> {
             if !is_protective(&s.sym) || s.tag.is_empty() {
                 continue;
             }
-            let Some(rated) = protective_current(prj, &s.tag) else { continue };
+            let Some(rated) = rated_current(prj, &s.tag, Some(&s.sym)) else { continue };
             let mut checked: HashSet<usize> = HashSet::new();
             for n in protected_nets(prj, nl, pi, si) {
                 for (wp, wid) in &nl.nets[n].wires {

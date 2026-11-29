@@ -95,9 +95,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Parts without function templates protect:** a part from the EPLAN Data Portal
   comes without function templates, so a circuit breaker or motor protection switch with
   such a part had no rated current for the sizing of its wires, the protection and the
-  check. A part without any function templates now takes the protective function of the
-  symbol its device is drawn with; a part whose templates name other functions still
-  does not protect.
+  check. When no part of a device has a protective template, its main part (the first
+  that is no accessory) now takes the protective function of the symbol the device is
+  drawn with, if it has no function templates at all; accessories and a part whose
+  templates name other functions do not protect, and a fuse base without templates is
+  left to its links.
 - **PLC overview:** every input and output has a row of its own again (the rows of
   several points ended up side by side in one row), an address used more than once is
   shown in red with the cause, and a new start byte or slot of a card readdresses it at
