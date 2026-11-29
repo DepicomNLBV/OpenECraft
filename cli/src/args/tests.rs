@@ -68,3 +68,18 @@ fn options_after_the_command_stay_options_when_it_has_no_such_parameter() {
     assert_eq!(inv.options.server.as_deref(), Some("http://x"));
     assert_eq!(inv.params, vec![("query".into(), Some("PT".into()))]);
 }
+
+#[test]
+fn only_token_and_version_give_way_to_a_parameter_of_the_command() {
+    let inv = parse_for(&argv("plugin_cmd --project a.oec --lang de"), &["project", "lang"]).unwrap();
+    assert_eq!(inv.options.project.as_deref(), Some("a.oec"));
+    assert_eq!(inv.options.lang.as_deref(), Some("de"));
+    assert!(inv.params.is_empty());
+}
+
+#[test]
+fn a_flag_parameter_does_not_take_an_option_as_its_value() {
+    let inv = parse_for(&argv("vault_download --version -h"), &["version", "path"]).unwrap();
+    assert!(inv.options.help);
+    assert_eq!(inv.params, vec![("version".into(), None)]);
+}

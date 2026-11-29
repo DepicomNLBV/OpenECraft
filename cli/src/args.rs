@@ -37,11 +37,17 @@ pub fn parse(argv: &[String]) -> Result<Invocation, String> {
     parse_for(argv, &[])
 }
 
+/// The options a command may have a parameter of the same name for: `parts_connect
+/// --token`, `vault_download --version`. No other option gives way to a command, so a
+/// plugin command cannot take `--project` or `--lang` away from the command line.
+const SHARED_NAMES: [&str; 2] = ["token", "version"];
+
 /// Like [`parse`], for a command whose parameters are `command_params`: after the
-/// command word, `--<name>` of one of them is a parameter of the command even when an
-/// option has the same name (`parts_connect --token <t>` connects with `t`; before the
-/// command, `--token <t>` stays the token of the parts server). A flag option that is
-/// such a parameter takes the next word as its value there (`--version <id>`).
+/// command word, `--token` and `--version` are parameters of the command when it has
+/// one of that name (`parts_connect --token <t>` connects with `t`; before the command,
+/// `--token <t>` stays the token of the parts server). The flag `--version` takes the
+/// next word as its value there (`--version <id>`), unless that word is an option
+/// itself (`--version -h` asks for help).
 pub fn parse_for(argv: &[String], command_params: &[&str]) -> Result<Invocation, String> {
     let mut inv = Invocation::default();
     let mut words = cli_words(argv, &["help", "version"], &["p"]).into_iter().peekable();
@@ -49,9 +55,9 @@ pub fn parse_for(argv: &[String], command_params: &[&str]) -> Result<Invocation,
         if inv.command.is_some() {
             if let CliWord::Pair(name, value) = &word {
                 let param = name.replace('-', "_");
-                if command_params.contains(&param.as_str()) {
+                if SHARED_NAMES.contains(&param.as_str()) && command_params.contains(&param.as_str()) {
                     let value = match value {
-                        None if matches!(words.peek(), Some(CliWord::Plain(_))) => match words.next() {
+                        None if matches!(words.peek(), Some(CliWord::Plain(next)) if !next.starts_with('-')) => match words.next() {
                             Some(CliWord::Plain(next)) => Some(next),
                             _ => None,
                         },
