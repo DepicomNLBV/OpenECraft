@@ -112,7 +112,8 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   properties *Voltage* and *Current* of the part. A part from a portal without technical
   data, such as the EPLAN Data Portal, gets the rating the sizing of wires and the
   protection read from it (`16 A`, `400 V AC`); a value they cannot read (`16`) is
-  refused, and applying a portal update keeps a rating the new revision does not carry.
+  refused (`400/690 V` is read), and applying a portal update keeps a rating the new
+  revision does not carry.
 - **PLC overview:** every input and output has a row of its own again (the rows of
   several points ended up side by side in one row), an address used more than once is
   shown in red with the cause, and a new start byte or slot of a card readdresses it at

@@ -63,6 +63,20 @@ fn rated_currents_and_voltages_are_read_from_the_parts() {
 }
 
 #[test]
+fn a_rating_typed_for_a_part_must_be_one_the_sizing_reads() {
+    assert!(check_rating("part.current", "16 A").is_ok());
+    assert!(check_rating("part.current", "16").is_err());
+    assert!(check_rating("part.voltage", "400 V AC").is_ok());
+    assert!(check_rating("part.voltage", "").is_ok());
+    assert!(check_rating("part.voltage", "400").is_err());
+    // Voltages written with a slash have the unit after the last number.
+    for text in ["400/690 V", "230/400 V AC", "450/750 V", "230 V AC / 24 V DC"] {
+        assert!(check_rating("part.voltage", text).is_ok(), "{text}");
+    }
+    assert!(check_rating("part.voltage", "400/690").is_err());
+}
+
+#[test]
 fn ampacity_table() {
     assert_eq!(ampacity(1.5), Some(13.5));
     assert_eq!(ampacity(2.5), Some(18.3));

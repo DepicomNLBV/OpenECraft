@@ -87,13 +87,15 @@ pub fn parse_current(text: &str) -> Option<f32> {
 
 /// Checks a rated current (`part.current`) or voltage (`part.voltage`) typed for a part:
 /// empty, or a text the sizing reads ("16 A", "400 V AC"). `16` alone would be kept
-/// and shown, yet the protection and the loads would find no rating in it.
+/// and shown, yet the protection and the loads would find no rating in it. A voltage
+/// written with a slash ("400/690 V", "230 V AC / 24 V DC") is accepted when a piece
+/// of it has the unit.
 pub fn check_rating(key: &str, value: &str) -> Result<(), String> {
     let value = value.trim();
     match key {
         _ if value.is_empty() => Ok(()),
         "part.current" if parse_current(value).is_none() => Err(tr_fmt!("Not a current in A: {}", value)),
-        "part.voltage" if parse_voltage(value).is_none() => Err(tr_fmt!("Not a voltage in V: {}", value)),
+        "part.voltage" if !value.split('/').any(|piece| parse_voltage(piece.trim()).is_some()) => Err(tr_fmt!("Not a voltage in V: {}", value)),
         _ => Ok(()),
     }
 }
