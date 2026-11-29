@@ -631,15 +631,22 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
                 2 => set_text(&mut part.manufacturer, value),
                 3 => set_text(&mut part.supplier, value),
                 4 => set_text(&mut part.order_number, value),
-                // Rated voltage and current as the sizing reads them ("400 V AC", "16 A").
-                6 => set_text(&mut part.voltage, value),
-                7 => set_text(&mut part.current, value),
-                _ => {
+                5 => {
                     let v = number(value)?;
                     let changed = (part.price - v).abs() > f32::EPSILON;
                     part.price = v;
                     changed
                 }
+                // Rated voltage and current as the sizing reads them ("400 V AC", "16 A").
+                6 => {
+                    crate::sizing::check_rating("part.voltage", value)?;
+                    set_text(&mut part.voltage, value.trim())
+                }
+                7 => {
+                    crate::sizing::check_rating("part.current", value)?;
+                    set_text(&mut part.current, value.trim())
+                }
+                _ => return Err(tr_fmt!("Unknown column: {}", column)),
             });
         }
         TableKind::Inspection => {

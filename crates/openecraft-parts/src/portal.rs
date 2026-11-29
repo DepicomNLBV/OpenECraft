@@ -688,12 +688,21 @@ pub fn check_updates(local: &[Part], remote: &[Part]) -> Vec<PartUpdate> {
 }
 
 /// Replaces the local parts that have an update with the server version. Returns the
-/// number of replaced parts; removed parts are kept.
+/// number of replaced parts; removed parts are kept. A rated voltage or current entered
+/// locally is kept where the server version has none (a portal without technical data,
+/// such as the EPLAN Data Portal, publishes a new revision without them).
 pub fn apply_updates(local: &mut [Part], remote: &[Part], updates: &[PartUpdate]) -> usize {
     let mut n = 0;
     for u in updates.iter().filter(|u| u.kind != UpdateKind::Removed) {
         if let (Some(l), Some(r)) = (local.iter_mut().find(|p| p.number == u.number), remote.iter().find(|p| p.number == u.number)) {
-            *l = r.clone();
+            let mut r = r.clone();
+            if r.voltage.trim().is_empty() {
+                r.voltage = std::mem::take(&mut l.voltage);
+            }
+            if r.current.trim().is_empty() {
+                r.current = std::mem::take(&mut l.current);
+            }
+            *l = r;
             n += 1;
         }
     }
