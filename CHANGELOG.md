@@ -5,6 +5,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Auto-connect wires every pole** (#338): placing or moving a multi-pole symbol
+  such as a 3- or 4-pole main contact under another one drew a wire for the middle pole
+  only, because the outer poles of the wide symbol were taken to face sideways. The
+  connection points on the top and bottom edge of a symbol now face up and down
+  however wide it is, so every pole is connected.
 - **A wire from a connection point is not joined to a wire running across it** (#317):
   where terminals are staggered by one grid step, the wire from the side of one terminal
   runs across a connection point of the next. A wire drawn from that point used to
