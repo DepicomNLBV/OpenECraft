@@ -174,3 +174,11 @@ fn identifiers_keep_no_blanks_or_separators() {
     }
     assert_eq!(check_identifier(Aspect::Location, "").unwrap(), "");
 }
+
+#[test]
+fn tags_leave_out_the_enclosure() {
+    assert_eq!(marked_tag("=A1+CAB1-K1", "+CAB1"), "=A1-K1");
+    assert_eq!(marked_tag("+CAB1-K1", "+CAB1"), "-K1");
+    assert_eq!(marked_tag("+CAB2-K1", "+CAB1"), "+CAB2-K1");
+    assert_eq!(marked_tag("-K1", ""), "-K1");
+}
