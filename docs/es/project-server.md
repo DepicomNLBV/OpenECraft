@@ -144,15 +144,17 @@ Como contenedor: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOK
 - **Un enlace a un proyecto del servidor** (editor web): `…/#server=<dirección>&open=<proyecto>`
   abre ese proyecto en ese servidor como proyecto compartido, también junto a `#wiring`
   (`https://editor.example.com/#wiring&server=/projects&open=1E62` para una tableta en el
-  taller). La dirección es una ruta del propio sitio del editor (`/projects`) o una
-  dirección `http` o `https` completa; ambas partes se codifican con porcentajes si hace
+  taller). La dirección es una ruta del propio sitio del editor (`/projects`), nunca una
+  dirección completa: un enlace de cualquiera no debe dirigir el editor a otro servidor.
+  Ambas partes se codifican con porcentajes si hace
   falta (`open=Armario%20A`). El enlace sustituye a *Archivo › Ajustes › Al iniciar* en
   ese inicio, el trabajo local sin guardar pregunta primero y el servidor pasa a ser el
   recordado. Si el servidor no abre el proyecto (no existe, no se alcanza, lo rechaza),
   el diálogo *El servidor de proyectos … no pudo abrir …* ofrece *Reintentar la
   conexión*; si el navegador aún no tiene nombre de usuario, lo pide allí y lo guarda
   para la próxima vez. Junto a un código para compartir (`#project=…`) gana el proyecto
-  del servidor.
+  del servidor. El editor lee la dirección al iniciarse: abra un segundo enlace en una
+  pestaña nueva o recargue la página.
 - **Guardado automático:** mientras hay un proyecto compartido abierto, sus cambios
   terminados se guardan solos en el servidor, 30 segundos después de un cambio y luego cada
   30 segundos mientras el trabajo continúa (*Archivo › Ajustes › Servidores* o el panel

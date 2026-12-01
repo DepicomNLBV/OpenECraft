@@ -64,7 +64,7 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Open a server project from a link:** the web editor at `…/#server=<address>&open=<project>`
   opens that project on that project server as a shared project, also with `#wiring`
   for a tablet in the workshop (`#wiring&server=/projects&open=1E62`). The address is a
-  path of the editor's own site or a full http(s) address. If the project does not open,
+  path of the editor's own site, never another server. If the project does not open,
   the dialog offers to try again, and asks for a user name when the browser has none yet.
 
 ## [0.1.4] - 2026-11-29

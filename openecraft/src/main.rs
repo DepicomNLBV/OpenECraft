@@ -82,13 +82,13 @@ fn main() {
     let Some(window) = web_sys::window() else { return };
     // `…/#wiring` opens the wiring assistant (tablets in the workshop), `…/#project=…`
     // the project of a share link, `…/#server=…&open=…` a project of a project server
-    // (`openecraft_core::share`); a server project wins over a share code.
+    // (`openecraft_core::share`); a server project wins over a share code beside it.
     let hash = window.location().hash().unwrap_or_default();
     let wiring = hash.split(['#', '&']).any(|part| part == "wiring");
     let origin = window.location().origin().unwrap_or_default();
     let linked = openecraft_core::share::server_project_of(&hash)
         .map(|(server, name)| openecraft_core::share::server_address(&server, &origin).map(|url| startup::ServerProject { url, name }));
-    let shared = openecraft_core::share::code_of(&hash).map(String::from).filter(|_| linked.is_none());
+    let shared = openecraft_core::share::code_of(&hash).map(String::from).filter(|_| !matches!(linked, Some(Ok(_))));
     wasm_bindgen_futures::spawn_local(async move {
         let document = window.document().expect("no document");
         let canvas = document

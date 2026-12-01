@@ -82,8 +82,11 @@ fn the_server_of_a_link_is_an_address() {
     let origin = "https://wiring.example.com";
     assert_eq!(server_address("/projects", origin).as_deref(), Ok("https://wiring.example.com/projects"));
     assert_eq!(server_address("/projects/", "https://wiring.example.com/").as_deref(), Ok("https://wiring.example.com/projects/"));
-    assert_eq!(server_address(" https://srv:8091 ", origin).as_deref(), Ok("https://srv:8091"));
-    assert_eq!(server_address("HTTP://srv:8091", origin).as_deref(), Ok("HTTP://srv:8091"));
+    assert_eq!(server_address(" /projects ", origin).as_deref(), Ok("https://wiring.example.com/projects"));
+    // Only the editor's own site: a link must not point the editor at another server.
+    for refused in ["https://evil.example", "https://wiring.example.com/projects", "HTTP://srv:8091", "/\\evil.example/p"] {
+        assert_eq!(server_address(refused, origin), Err(refused.to_string()), "{refused:?}");
+    }
     for refused in ["", "projects", "//evil.example/p", "javascript:alert(1)", "file:///etc", "ftp://srv", "https://", "/p\nq"] {
         assert_eq!(server_address(refused, origin), Err(refused.trim().to_string()), "{refused:?}");
     }

@@ -157,24 +157,16 @@ pub fn server_project_of(fragment: &str) -> Option<(String, String)> {
 }
 
 /// The address of the project server of a link ([`server_project_of`]): a path of the
-/// editor's own site, joined to `origin` (the site of the page, `https://host`), or a
-/// full `http` or `https` address as it is. Anything else is refused with the address:
-/// a project server address is never a script, a file or a page of another kind.
+/// editor's own site (`/projects`), joined to `origin` (the site of the page,
+/// `https://host`). Anything else is refused with the address, a full address too: a
+/// link from anyone must not point the editor at a server of someone else, which would
+/// get the user name and, after *Sign in…*, the password, and stay the remembered one.
 pub fn server_address(server: &str, origin: &str) -> Result<String, String> {
     let server = server.trim();
-    let web = |scheme: &str| matches!(scheme.to_ascii_lowercase().as_str(), "http" | "https");
-    if server.chars().any(char::is_control) {
-        return Err(server.to_string());
-    }
-    if server.starts_with('/') && !server.starts_with("//") {
-        let origin = origin.trim().trim_end_matches('/');
-        let site = origin.split_once("://").is_some_and(|(scheme, host)| web(scheme) && !host.is_empty());
-        return if site { Ok(format!("{origin}{server}")) } else { Err(server.to_string()) };
-    }
-    match server.split_once("://") {
-        Some((scheme, rest)) if web(scheme) && !rest.split(['/', '?', '#']).next().unwrap_or_default().is_empty() => Ok(server.to_string()),
-        _ => Err(server.to_string()),
-    }
+    let origin = origin.trim().trim_end_matches('/');
+    let site = origin.split_once("://").is_some_and(|(scheme, host)| matches!(scheme.to_ascii_lowercase().as_str(), "http" | "https") && !host.is_empty());
+    let path = server.starts_with('/') && !server.starts_with("//") && !server.contains('\\') && !server.chars().any(char::is_control);
+    if site && path { Ok(format!("{origin}{server}")) } else { Err(server.to_string()) }
 }
 
 #[cfg(test)]
